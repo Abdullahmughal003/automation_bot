@@ -41,7 +41,7 @@ chatForm.addEventListener('submit', async (e) => {
     appendMessage('user', message);
 
     try {
-        const response = await fetch('http://localhost:8000/chat', {
+        const response = await fetch('/chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

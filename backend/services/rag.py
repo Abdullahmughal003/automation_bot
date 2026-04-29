@@ -5,6 +5,11 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import Chroma
 from backend.utils.config import config
 
+
+def _kb_pdf_exists() -> bool:
+    return os.path.isfile(config.PDF_PATH)
+
+
 class RAGService:
     def __init__(self):
         self.embeddings = OpenAIEmbeddings(
@@ -36,6 +41,13 @@ class RAGService:
 
     def initialize_db(self):
         print("Initializing Vector Database...")
+        if not _kb_pdf_exists():
+            print(
+                f"WARNING: knowledge base PDF missing at {config.PDF_PATH!r}; "
+                "place `data/knowledge_base.pdf` at the repo root, then restart."
+            )
+            return
+        print(f"Loading text from knowledge base PDF: {config.PDF_PATH}")
         text = self.extract_text_from_pdf(config.PDF_PATH)
         if not text:
             print("No text extracted from PDF!")
@@ -69,6 +81,7 @@ class RAGService:
         except Exception as e:
             print(f"Error querying ChromaDB: {e}")
             return ""
+
 
 # Initialize global instance
 # Note: This will build the DB on import if it doesn't exist

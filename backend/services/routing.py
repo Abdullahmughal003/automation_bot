@@ -1,4 +1,9 @@
 from backend.services.memory import LeadData
+from backend.utils.problem_patterns import canonical_pattern_names
+
+
+_VALID_PATTERNS = frozenset(canonical_pattern_names())
+
 
 class Router:
     def route(self, lead: LeadData) -> str:
@@ -21,7 +26,9 @@ class Router:
             return None
 
         is_decision_maker = lead.decision_maker is True
-        has_pattern = bool(lead.problem_pattern)
+        has_pattern = bool(
+            lead.problem_pattern and lead.problem_pattern in _VALID_PATTERNS
+        )
         
         target_industries = ["healthcare", "tech-enabled services", "healthtech", "digital health"]
         industry_lower = lead.industry.lower() if lead.industry else ""
